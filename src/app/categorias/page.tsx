@@ -48,7 +48,6 @@ export default async function CategoriasPage() {
   }
 
   const drop = drops.destacado;
-  const ultimasColecciones = drops.colecciones;
 
   return (
     <div>
@@ -70,18 +69,14 @@ export default async function CategoriasPage() {
             {drop && <Tile area="drop" title={drop.nombre} tag={drop.agotado ? "AGOTADO" : dropTag} imageUrl={drop.imagenUrl} href={drop.urlColeccion} />}
           </section>
 
-          <section className="grid border-b-2 border-black md:grid-cols-2">
-            <div className="border-b-2 border-black p-8 md:border-r-2 md:border-b-0 md:p-16">
-              <p className="font-epilogue text-xs font-bold uppercase tracking-[0.1em]">NO TE QUEDES AFUERA</p>
-              <h2 className="mt-8 max-w-md font-epilogue text-3xl font-bold uppercase leading-tight tracking-[-0.02em] text-[#1A1C1C] md:text-[40px] md:leading-[44px]">PRÓXIMO DROP EN CAMINO</h2>
-              <div className="mt-8"><NewsletterForm /></div>
-            </div>
-            <div className="p-8 md:p-16">
-              <p className="mb-8 font-epilogue text-xs font-bold uppercase tracking-[0.1em]">COLECCIONES</p>
-              <ul className="space-y-4">
-                {ultimasColecciones.map((coleccion) => <li key={coleccion.id} className="flex items-center justify-between gap-4 border-b border-[#E2E2E2] pb-2"><span className="font-epilogue text-xl font-bold uppercase tracking-[-0.01em] md:text-2xl">{coleccion.nombre}</span><Link href={coleccion.urlColeccion} className="shrink-0 font-epilogue text-xs font-bold uppercase tracking-[0.1em]">VER →</Link></li>)}
-                {!ultimasColecciones.length && <li className="text-sm text-[#4C4546]">Próximamente nuevas colecciones.</li>}
-              </ul>
+          <section className="border-b-2 border-black bg-[#F2F0ED] px-6 py-12 md:px-8 md:py-16" aria-labelledby="newsletter-titulo">
+            <div className="mx-auto grid max-w-5xl gap-8 md:grid-cols-[minmax(0,1fr)_minmax(320px,1fr)] md:items-center md:gap-16">
+              <div>
+                <p className="font-epilogue text-xs font-bold uppercase tracking-[0.1em]">NO TE QUEDES AFUERA</p>
+                <h2 id="newsletter-titulo" className="mt-4 font-epilogue text-3xl font-bold uppercase leading-tight tracking-[-0.02em] text-[#1A1C1C] md:text-[40px] md:leading-[44px]">ENTERATE DEL PRÓXIMO DROP</h2>
+                <p className="mt-4 max-w-md text-sm leading-6 text-[#4C4546]">Suscribite para conocer los próximos lanzamientos.</p>
+              </div>
+              <NewsletterForm />
             </div>
           </section>
         </>
