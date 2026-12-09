@@ -602,7 +602,9 @@ export default function AdminProductos({
             <label className="text-xs font-bold uppercase tracking-wider">{"Colecci\u00f3n"}
               <select value={productoForm.coleccionId} onChange={(e) => setProductoForm({ ...productoForm, coleccionId: e.target.value })} className={`${inputClass} mt-1`}>
                 <option value="">{"Sin colecci\u00f3n"}</option>
-                {colecciones.map((item) => <option key={item.id} value={item.id}>{item.nombre}</option>)}
+                {colecciones.filter((item) => item.activo || (editandoId !== null
+                  && item.id === productos.find((producto) => producto.id === editandoId)?.coleccionId))
+                  .map((item) => <option key={item.id} value={item.id}>{item.nombre}{item.activo ? "" : " (retirado; asociación actual)"}</option>)}
               </select>
             </label>
             <label className="text-xs font-bold uppercase tracking-wider sm:col-span-2 lg:col-span-4">{"Descripci\u00f3n"}
