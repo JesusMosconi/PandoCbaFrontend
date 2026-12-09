@@ -2,7 +2,10 @@ export type EstadoIngreso = "borrador" | "confirmado" | "anulado";
 
 export interface LineaCompraEntrada {
   varianteId: number;
-  cantidad: number;
+  cantidad: number | "";
+  cantidadEsperada: number | "";
+  cantidadFallada?: number | "";
+  cantidadLlegada?: number | "";
   costoUnitario: string;
 }
 
@@ -14,7 +17,8 @@ export interface GastoCompraEntrada {
 export interface BorradorCompraEntrada {
   proveedorId: number;
   fechaCompra: string;
-  fechaRecepcion: string;
+  fechaEsperada: string;
+  fechaRecepcion?: string;
   lineas: LineaCompraEntrada[];
   gastosAdicionales?: GastoCompraEntrada[];
   observaciones?: string;
@@ -31,9 +35,11 @@ export interface CompraResumen {
   id: number;
   proveedorId: number;
   fechaCompra: string;
-  fechaRecepcion: string;
+  fechaEsperada: string;
+  fechaRecepcion: string | null;
   estado: EstadoIngreso;
-  lineas: (LineaCompraEntrada & { id: number; activo: boolean })[];
+  lineas: (Omit<LineaCompraEntrada, "cantidad" | "cantidadEsperada" | "cantidadFallada" | "cantidadLlegada"> & {
+    cantidad: number; cantidadEsperada: number; cantidadFallada: number; id: number; activo: boolean })[];
   gastosCompra: (GastoCompraEntrada & { id: number; activo: boolean })[];
   importeMercaderia: string;
   gastosAdicionales: string;
@@ -46,7 +52,8 @@ export interface CompraResumen {
 }
 
 export interface PaginaCompras {
-  datos: { id: number; proveedorId: number; fechaCompra: string; fechaRecepcion: string; estado: EstadoIngreso }[];
+  datos: { id: number; proveedorId: number; proveedor?: { nombre: string };
+    fechaCompra: string; fechaEsperada: string; fechaRecepcion: string | null; estado: EstadoIngreso }[];
   total: number;
   pagina: number;
   limite: number;
