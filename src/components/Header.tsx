@@ -22,7 +22,6 @@ type HeaderProps = {
 
 export default function Header({ sesionIniciada, esAdmin = false, esVendedor = false }: HeaderProps) {
   const pathname = usePathname();
-  const [search, setSearch] = useState("");
   const [menuAbierto, setMenuAbierto] = useState(false);
   const [cantidadCarrito, setCantidadCarrito] = useState(0);
   const accedePuntoVenta = esAdmin || esVendedor;
@@ -91,13 +90,6 @@ export default function Header({ sesionIniciada, esAdmin = false, esVendedor = f
             </Link>
           )}
 
-          <input
-            value={search}
-            onChange={(event) => setSearch(event.target.value)}
-            placeholder="Buscar"
-            aria-label="Buscar productos"
-            className="hidden h-[34px] w-32 border border-black bg-transparent px-3 font-manrope text-[10px] font-bold uppercase tracking-widest text-gray-500 outline-none placeholder:text-gray-500 sm:block"
-          />
           {!esVendedor && (
             <Link href={sesionIniciada ? "/carrito" : "/login"} aria-label={`Carrito${cantidadCarrito ? `, ${cantidadCarrito} productos` : ""}`} className="relative hidden text-black sm:block">
               <ShoppingBag size={20} strokeWidth={1.8} />
