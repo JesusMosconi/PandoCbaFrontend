@@ -26,7 +26,7 @@ const ATAJOS = [
 ];
 
 function parametrosOrdenes(numero: number, filtros: Record<string, string>) {
-  const parametros = new URLSearchParams({ pagina: String(numero), limite: "20" });
+  const parametros = new URLSearchParams({ pagina: String(numero), limite: "20", esDemostracion: "false" });
   for (const [clave, valor] of Object.entries(filtros)) if (valor) parametros.set(clave, valor);
   return parametros;
 }
@@ -128,7 +128,9 @@ export default function AdminOrdenes({ estadoInicial = "" }: { estadoInicial?: s
   async function cargarDetalle(id: number) {
     setError(""); setAbriendo(id);
     try {
-      setDetalle(await apiFetchAdmin<OrdenAdmin>(`/ordenes/${id}`));
+      const orden = await apiFetchAdmin<OrdenAdmin>(`/ordenes/${id}`);
+      if (orden.esDemostracion) throw new Error("Esta orden no está disponible en esta vista.");
+      setDetalle(orden);
       setMotivo("");
       setRestituirStock("");
       setEnvioCoordinado(false);
@@ -262,7 +264,7 @@ export default function AdminOrdenes({ estadoInicial = "" }: { estadoInicial?: s
       </div>
 
       {/* Próximo paso: lo primero que se lee y la acción principal. */}
-      <section aria-label="Próximo paso" className="mt-5 border-l-4 border-black bg-neutral-100 p-4">
+      <section aria-label="Próximo paso" className="mt-5 border-l-2 border-black bg-neutral-50 px-4 py-3">
         <p className="text-[10px] font-bold uppercase tracking-[0.25em] text-neutral-500">Próximo paso</p>
         <p className="mt-1 font-semibold">{proximoPaso(orden)}</p>
         {pendiente && orden.metodoPago !== "mercado_pago" && <button type="button" disabled={ocupado}
@@ -343,7 +345,7 @@ export default function AdminOrdenes({ estadoInicial = "" }: { estadoInicial?: s
         </>}
       </details>}
 
-      {orden.esDemostracion && <section aria-label="Pagos y reintegros simulados" className="mt-5 border border-amber-700 p-4 text-sm">
+      {orden.esDemostracion && <section aria-label="Pagos y reintegros simulados" className="mt-5 border border-neutral-300 p-4 text-sm">
         <p className="font-bold">Demostración: pagos, envíos y reintegros sin dinero ni mercadería reales</p>
         <p className="mt-2">Pago: {orden.estadoPago ?? "sin iniciar"}. Envío: {moneda.format(Number(orden.costoEnvio ?? 0))}. Total: {moneda.format(Number(orden.totalFinal ?? 0))}.</p>
         <p>Saldo de reintegros simulados: {moneda.format(Number(orden.saldoMonetarioPendiente ?? 0))}</p>
@@ -543,7 +545,7 @@ export default function AdminOrdenes({ estadoInicial = "" }: { estadoInicial?: s
                 <EstadoOrden estado={orden.estadoVisible} />
               </div>
               <p className="mt-1 text-sm text-neutral-600">
-                {fecha(orden.creadaEn)} · {entrega(orden.tipoEntrega)} · {etiquetaMedioPago(orden.metodoPago)} · <span className="uppercase">{orden.canal}</span>
+                {fecha(orden.creadaEn)} · {entrega(orden.tipoEntrega)}
                 {total && <> · <strong className="text-black">{moneda.format(Number(total))}</strong></>}
               </p>
             </div>

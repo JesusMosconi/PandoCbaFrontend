@@ -4,10 +4,9 @@ import { FormEvent, useState } from "react";
 import { apiFetchAdmin } from "@/lib/api";
 import { useConfirmacion } from "@/components/useConfirmacion";
 import type { Categoria } from "@/types/categoria";
-import type { ContenidoInicio } from "@/types/contenido-inicio";
 import type { ImagenNosotros } from "@/types/imagen-nosotros";
 
-type TipoEntidad = "categorias" | "contenido-inicio" | "imagenes-nosotros";
+type TipoEntidad = "categorias" | "imagenes-nosotros";
 
 type ItemImagen = {
   id: number;
@@ -24,7 +23,6 @@ type Seccion = {
 
 type Props = {
   categorias: Categoria[];
-  contenidos: ContenidoInicio[];
   imagenesNosotros: ImagenNosotros[];
 };
 
@@ -32,7 +30,7 @@ function claveItem(tipo: TipoEntidad, id: number) {
   return `${tipo}-${id}`;
 }
 
-export default function AdminImagenes({ categorias, contenidos, imagenesNosotros }: Props) {
+export default function AdminImagenes({ categorias, imagenesNosotros }: Props) {
   const [secciones, setSecciones] = useState<Seccion[]>([
     {
       tipo: "categorias",
@@ -42,16 +40,6 @@ export default function AdminImagenes({ categorias, contenidos, imagenesNosotros
         id: categoria.id,
         nombre: categoria.nombre,
         imagenUrl: categoria.imagenUrl,
-      })),
-    },
-    {
-      tipo: "contenido-inicio",
-      titulo: "Contenido de Inicio",
-      descripcion: "Imágenes asociadas a las secciones configurables de la página de Inicio.",
-      items: contenidos.filter((contenido) => contenido.seccionNombre !== "hero").map((contenido) => ({
-        id: contenido.id,
-        nombre: contenido.seccionNombre,
-        imagenUrl: contenido.imagenUrl,
       })),
     },
     {
