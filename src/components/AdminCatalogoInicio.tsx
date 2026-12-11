@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { apiFetchAdmin } from "@/lib/api";
 import type { SeleccionCatalogoInicio } from "@/types/catalogo-inicio";
 import type { Producto } from "@/types/producto";
@@ -22,6 +22,7 @@ export default function AdminCatalogoInicio() {
   const [guardando, setGuardando] = useState(false);
   const [errorCarga, setErrorCarga] = useState<string | null>(null);
   const [mensaje, setMensaje] = useState<{ tipo: "ok" | "error"; texto: string } | null>(null);
+  const arrastrado = useRef<number | null>(null);
 
   const cargar = useCallback(async () => {
     setCargando(true);
@@ -73,6 +74,15 @@ export default function AdminCatalogoInicio() {
     setMensaje(null);
   }
 
+  function colocar(origen: number, destino: number) {
+    if (origen === destino || guardando) return;
+    const siguiente = [...borrador];
+    const [id] = siguiente.splice(origen, 1);
+    siguiente.splice(destino, 0, id);
+    setBorrador(siguiente);
+    setMensaje(null);
+  }
+
   function agregar() {
     const id = Number(productoElegido);
     if (!Number.isSafeInteger(id) || id <= 0 || !porId.has(id) || borrador.includes(id) || borrador.length >= 5) return;
@@ -112,7 +122,7 @@ export default function AdminCatalogoInicio() {
     <section className="space-y-7">
       <div className="border border-black bg-white p-5">
         <h2 className="font-epilogue text-xl font-bold">Productos seleccionados ({borrador.length}/5)</h2>
-        <p className="mt-2 text-sm text-neutral-600">El primer producto visible ocupará la tarjeta grande; los siguientes, las pequeñas.</p>
+        <p className="mt-2 text-sm text-neutral-600">El primer producto visible ocupará la tarjeta grande; los siguientes, las pequeñas. Arrastrá para ordenar o usá las flechas.</p>
         <button type="button" onClick={() => void cargar()} disabled={guardando || hayCambios} className="mt-2 text-sm underline disabled:opacity-40">Actualizar estado</button>
         {borrador.length === 0 && <p className="mt-4 text-sm text-neutral-600">Todavía no hay productos seleccionados.</p>}
         <ol className="mt-4 space-y-3">
@@ -121,11 +131,20 @@ export default function AdminCatalogoInicio() {
             const anterior = seleccion.find((entrada) => entrada.productoId === id);
             const aviso = anterior ? motivo(anterior.producto) : producto
               ? motivo(producto) : "Producto no disponible para editar";
+            const imagen = producto?.imagenes.slice().sort((a, b) => a.orden - b.orden)[0]?.url;
             return (
-              <li key={id} className="flex flex-wrap items-center justify-between gap-3 border border-neutral-300 p-3">
-                <div>
+              <li key={id} draggable={!guardando} onDragStart={(event) => { arrastrado.current = id; event.dataTransfer.effectAllowed = "move"; }}
+                onDragOver={(event) => { event.preventDefault(); event.dataTransfer.dropEffect = "move"; }}
+                onDrop={(event) => { event.preventDefault(); const origen = borrador.indexOf(arrastrado.current ?? -1); if (origen >= 0) colocar(origen, indice); arrastrado.current = null; }}
+                onDragEnd={() => { arrastrado.current = null; }}
+                className="flex flex-wrap items-center justify-between gap-3 border border-neutral-300 p-3 hover:border-black">
+                <div className="flex min-w-0 items-center gap-3">
+                  {imagen ? <img src={imagen} alt="" className="h-16 w-16 shrink-0 border border-neutral-200 object-cover" />
+                    : <div className="flex h-16 w-16 shrink-0 items-center justify-center border border-neutral-200 bg-neutral-100 text-center text-xs text-neutral-500">Sin imagen</div>}
+                  <div>
                   <p className="font-semibold">{indice + 1}. {producto?.nombre ?? anterior?.producto.nombre ?? `Producto ${id}`}</p>
                   {aviso && <p className="mt-1 text-sm font-medium text-amber-800">{aviso}</p>}
+                  </div>
                 </div>
                 <div className="flex gap-2 text-sm">
                   <button type="button" disabled={indice === 0 || guardando} onClick={() => mover(indice, -1)} aria-label={`Subir ${producto?.nombre ?? id}`} className="border border-black px-2 py-1 disabled:opacity-40">↑</button>

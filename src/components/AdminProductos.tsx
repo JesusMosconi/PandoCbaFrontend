@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { BarChart3, History, Images, Pencil, Trash2 } from "lucide-react";
 import { useSearchParams } from "next/navigation";
 import { FormEvent, useEffect, useRef, useState } from "react";
 import { apiFetchAdmin } from "@/lib/api";
@@ -720,8 +721,8 @@ export default function AdminProductos({
                 <div className="flex items-center justify-between gap-3">
                   <span>{item.valor}{item.orden !== null ? ` - ${item.orden}` : ""}</span>
                   <div className="flex gap-2">
-                    <button type="button" onClick={() => setTalleEditandoId(item.id)} className="text-xs font-bold uppercase underline">Editar</button>
-                    <button type="button" disabled={procesando === `talle-${item.id}`} onClick={() => eliminarTalle(item.id)} className="text-xs font-bold uppercase text-red-700 underline disabled:opacity-50">Eliminar</button>
+                    <button type="button" onClick={() => setTalleEditandoId(item.id)} aria-label={`Editar talle ${item.valor}`} title="Editar" className="rounded p-2 hover:bg-neutral-100"><Pencil className="h-4 w-4" aria-hidden /></button>
+                    <button type="button" disabled={procesando === `talle-${item.id}`} onClick={() => eliminarTalle(item.id)} aria-label={`Eliminar talle ${item.valor}`} title="Eliminar" className="rounded p-2 text-red-700 hover:bg-red-50 disabled:opacity-50"><Trash2 className="h-4 w-4" aria-hidden /></button>
                   </div>
                 </div>
               )}
@@ -750,8 +751,8 @@ export default function AdminProductos({
                 <div className="flex items-center justify-between gap-3">
                   <span className="flex items-center gap-2"><span className="h-4 w-4 border border-black" style={{ backgroundColor: item.hex }} />{item.nombre} - {item.hex}</span>
                   <div className="flex gap-2">
-                    <button type="button" onClick={() => setColorEditandoId(item.id)} className="text-xs font-bold uppercase underline">Editar</button>
-                    <button type="button" disabled={procesando === `color-${item.id}`} onClick={() => eliminarColor(item.id)} className="text-xs font-bold uppercase text-red-700 underline disabled:opacity-50">Eliminar</button>
+                    <button type="button" onClick={() => setColorEditandoId(item.id)} aria-label={`Editar color ${item.nombre}`} title="Editar" className="rounded p-2 hover:bg-neutral-100"><Pencil className="h-4 w-4" aria-hidden /></button>
+                    <button type="button" disabled={procesando === `color-${item.id}`} onClick={() => eliminarColor(item.id)} aria-label={`Eliminar color ${item.nombre}`} title="Eliminar" className="rounded p-2 text-red-700 hover:bg-red-50 disabled:opacity-50"><Trash2 className="h-4 w-4" aria-hidden /></button>
                   </div>
                 </div>
               )}
@@ -813,11 +814,11 @@ function FragmentoProducto(props: FilaProps) {
       <td className="px-3 py-3">${producto.precio}</td><td className="px-3 py-3"><span className={badge(producto.activo)}>{producto.activo ? "S\u00ed" : "No"}</span></td>
       <td className="px-3 py-3"><span className={badge(producto.web)}>{producto.web ? "S\u00ed" : "No"}</span></td><td className="px-3 py-3"><span className={badge(producto.local)}>{producto.local ? "S\u00ed" : "No"}</span></td><td className="px-3 py-3 font-bold">{stockTotal}</td>
       <td className="px-3 py-3"><div className="flex flex-wrap gap-2">
-        <Link href={`/admin/productos/${producto.id}`} className="text-xs font-bold uppercase underline">Estadísticas</Link>
-        <Link href={`/admin/compras?productoId=${producto.id}#informes`} className="text-xs font-bold uppercase underline">Historial</Link>
-        <button type="button" onClick={props.onEditar} className="text-xs font-bold uppercase underline">Editar</button>
-        <button type="button" disabled={props.procesando === `producto-${producto.id}`} onClick={props.onEliminar} className="text-xs font-bold uppercase text-red-700 underline disabled:opacity-50">Eliminar</button>
-        <button type="button" data-product-detail-trigger onClick={props.onExpandirImagenes} className="text-xs font-bold uppercase underline">{props.imagenesExpandido ? "Ocultar imágenes" : "Imágenes"}</button>
+        <Link href={`/admin/productos/${producto.id}`} aria-label={`Estadísticas de ${producto.nombre}`} title="Estadísticas" className="rounded p-2 hover:bg-neutral-100"><BarChart3 className="h-4 w-4" aria-hidden /></Link>
+        <Link href={`/admin/compras?productoId=${producto.id}#informes`} aria-label={`Historial de ${producto.nombre}`} title="Historial" className="rounded p-2 hover:bg-neutral-100"><History className="h-4 w-4" aria-hidden /></Link>
+        <button type="button" onClick={props.onEditar} aria-label={`Editar ${producto.nombre}`} title="Editar" className="rounded p-2 hover:bg-neutral-100"><Pencil className="h-4 w-4" aria-hidden /></button>
+        <button type="button" disabled={props.procesando === `producto-${producto.id}`} onClick={props.onEliminar} aria-label={`Eliminar ${producto.nombre}`} title="Eliminar" className="rounded p-2 text-red-700 hover:bg-red-50 disabled:opacity-50"><Trash2 className="h-4 w-4" aria-hidden /></button>
+        <button type="button" data-product-detail-trigger onClick={props.onExpandirImagenes} aria-label={`${props.imagenesExpandido ? "Ocultar" : "Ver"} imágenes de ${producto.nombre}`} aria-expanded={props.imagenesExpandido} title={props.imagenesExpandido ? "Ocultar imágenes" : "Imágenes"} className="rounded p-2 hover:bg-neutral-100"><Images className="h-4 w-4" aria-hidden /></button>
         <button type="button" data-product-detail-trigger onClick={props.onExpandir} className="text-xs font-bold uppercase underline">{props.expandido ? "Ocultar variantes" : "Ver variantes"}</button>
       </div>{props.mensajes[`producto-${producto.id}`] && <p className={`mt-2 text-xs ${props.mensajes[`producto-${producto.id}`].tipo === "ok" ? "text-green-700" : "text-red-700"}`}>{props.mensajes[`producto-${producto.id}`].texto}</p>}</td>
     </tr>
@@ -855,8 +856,8 @@ function FragmentoProducto(props: FilaProps) {
           <td className="p-2">{variante.talle.valor}</td><td className="p-2"><span className="inline-flex items-center gap-2"><span className="h-4 w-4 border border-black" style={{ backgroundColor: variante.color.hex }} />{variante.color.nombre}</span></td>
           <td className="p-2"><span>{variante.stock}</span><form className="mt-2 flex flex-wrap gap-2" onSubmit={(event) => props.onRegistrarAjuste(event, producto.id, variante)}><select name="tipo" aria-label="Tipo de ajuste" className="border border-black px-2 py-1"><option value="positivo">Agregar</option><option value="negativo">Descontar</option></select><input name="cantidad" aria-label="Cantidad del ajuste" type="number" min="1" required className="w-20 border border-black px-2 py-1" /><input name="costoUnitario" aria-label="Costo unitario conocido para ajuste positivo" type="text" inputMode="decimal" placeholder="Costo opcional" className="w-28 border border-black px-2 py-1" /><input name="motivo" aria-label="Motivo del ajuste" type="text" maxLength={500} required placeholder="Motivo" className="min-w-32 border border-black px-2 py-1" /><button disabled={props.procesando === `variante-${variante.id}`} className="bg-black px-3 py-1 text-xs font-bold uppercase text-white disabled:opacity-50">Ajustar</button></form></td>
           <td className="p-2 uppercase">{variante.estado}</td><td className="p-2">
-            <button type="button" onClick={() => props.onVerHistorial(variante.id)} className="mr-3 text-xs font-bold uppercase underline">{props.historialAbiertoId === variante.id ? "Ocultar historial" : "Historial"}</button>
-            <button type="button" onClick={() => props.onEliminarVariante(producto.id, variante.id)} disabled={props.procesando === `variante-${variante.id}`} className="text-xs font-bold uppercase text-red-700 underline disabled:opacity-50">Eliminar</button>
+            <button type="button" onClick={() => props.onVerHistorial(variante.id)} aria-label={`${props.historialAbiertoId === variante.id ? "Ocultar" : "Ver"} historial de variante ${variante.id}`} title="Historial" className="rounded p-2 hover:bg-neutral-100"><History className="h-4 w-4" aria-hidden /></button>
+            <button type="button" onClick={() => props.onEliminarVariante(producto.id, variante.id)} disabled={props.procesando === `variante-${variante.id}`} aria-label={`Eliminar variante ${variante.id}`} title="Eliminar" className="rounded p-2 text-red-700 hover:bg-red-50 disabled:opacity-50"><Trash2 className="h-4 w-4" aria-hidden /></button>
             <MensajeEstado mensaje={props.mensajes[`variante-${variante.id}`]} />
             <MensajeEstado mensaje={props.mensajes[`historial-${variante.id}`]} />
             {props.historialAbiertoId === variante.id && <div className="mt-2 min-w-64 space-y-2 border-t border-neutral-300 pt-2 text-xs">

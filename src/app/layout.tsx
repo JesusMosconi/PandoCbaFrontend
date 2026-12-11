@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { Epilogue, Manrope } from "next/font/google";
-import Footer from "@/components/Footer";
+import FooterCondicional from "@/components/FooterCondicional";
 import ContenedorPrincipal from "@/components/ContenedorPrincipal";
 import Header from "@/components/Header";
 import { obtenerSesion } from "@/lib/session";
@@ -40,7 +40,7 @@ export default async function RootLayout({
       <body className="min-h-full flex flex-col">
         <Header sesionIniciada={Boolean(sesion)} esAdmin={esAdmin} esVendedor={sesion?.rol === "vendedor"} />
         <ContenedorPrincipal>{children}</ContenedorPrincipal>
-        <Footer />
+        <FooterCondicional />
       </body>
     </html>
   );

@@ -3,7 +3,6 @@ import Link from "next/link";
 import { apiFetch } from "@/lib/api";
 import { exigirAdministrador } from "@/lib/autorizacion";
 import type { Categoria } from "@/types/categoria";
-import type { ContenidoInicio } from "@/types/contenido-inicio";
 import type { ImagenNosotros } from "@/types/imagen-nosotros";
 
 export const dynamic = "force-dynamic";
@@ -12,14 +11,12 @@ export default async function AdminImagenesPage() {
   await exigirAdministrador();
 
   let categorias: Categoria[] = [];
-  let contenidos: ContenidoInicio[] = [];
   let imagenesNosotros: ImagenNosotros[] = [];
   let errorCarga = false;
 
   try {
-    [categorias, contenidos, imagenesNosotros] = await Promise.all([
+    [categorias, imagenesNosotros] = await Promise.all([
       apiFetch<Categoria[]>("/categorias"),
-      apiFetch<ContenidoInicio[]>("/contenido-inicio"),
       apiFetch<ImagenNosotros[]>("/imagenes-nosotros"),
     ]);
   } catch {
@@ -52,7 +49,6 @@ export default async function AdminImagenesPage() {
         ) : (
           <AdminImagenes
             categorias={categorias}
-            contenidos={contenidos}
             imagenesNosotros={imagenesNosotros}
           />
         )}
