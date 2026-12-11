@@ -39,7 +39,7 @@ export interface CompraResumen {
   fechaRecepcion: string | null;
   estado: EstadoIngreso;
   lineas: (Omit<LineaCompraEntrada, "cantidad" | "cantidadEsperada" | "cantidadFallada" | "cantidadLlegada"> & {
-    cantidad: number; cantidadEsperada: number; cantidadFallada: number; id: number; activo: boolean })[];
+    cantidad: number; cantidadEsperada: number; cantidadFallada: number; cantidadLlegada: number; id: number; activo: boolean })[];
   gastosCompra: (GastoCompraEntrada & { id: number; activo: boolean })[];
   importeMercaderia: string;
   gastosAdicionales: string;

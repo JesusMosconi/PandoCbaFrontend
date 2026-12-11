@@ -143,7 +143,8 @@ export default function AdminCompras() {
         fechaRecepcion: etapaIngreso === "recepcion" ? entrada.fechaRecepcion : undefined,
         lineas: entrada.lineas.map(({ cantidadLlegada, ...linea }) => ({ ...linea,
           cantidadEsperada: Number(linea.cantidadEsperada),
-          cantidad: etapaIngreso === "recepcion" ? Number(cantidadLlegada) - Number(linea.cantidadFallada || 0) : 0,
+          cantidadLlegada: etapaIngreso === "recepcion" ? Number(cantidadLlegada) : 0,
+          cantidad: etapaIngreso === "recepcion" ? Math.min(Number(linea.cantidadEsperada), Number(cantidadLlegada) - Number(linea.cantidadFallada || 0)) : 0,
           cantidadFallada: etapaIngreso === "recepcion" ? Number(linea.cantidadFallada || 0) : 0,
         })),
       };
@@ -195,9 +196,9 @@ export default function AdminCompras() {
         fechaCompra: ingreso.fechaCompra.slice(0, 10),
         fechaEsperada: ingreso.fechaEsperada.slice(0, 10),
          fechaRecepcion: ingreso.fechaRecepcion?.slice(0, 10) ?? fechaHoy(),
-        lineas: ingreso.lineas.filter((linea) => linea.activo).map(({ varianteId, cantidad, cantidadEsperada, cantidadFallada, costoUnitario }) => ({
+        lineas: ingreso.lineas.filter((linea) => linea.activo).map(({ varianteId, cantidad, cantidadEsperada, cantidadFallada, cantidadLlegada, costoUnitario }) => ({
           varianteId, cantidad: ingreso.fechaRecepcion ? cantidad : "", cantidadEsperada, cantidadFallada: ingreso.fechaRecepcion ? cantidadFallada : "",
-          cantidadLlegada: ingreso.fechaRecepcion ? cantidad + cantidadFallada : "", costoUnitario,
+          cantidadLlegada: ingreso.fechaRecepcion ? cantidadLlegada : "", costoUnitario,
         })),
         gastosAdicionales: ingreso.gastosCompra.filter((gasto) => gasto.activo).map(({ concepto, importe }) => ({ concepto, importe })),
       });
@@ -404,7 +405,7 @@ export default function AdminCompras() {
         <button disabled={ocupado} className="bg-black px-5 py-2 text-sm font-semibold text-white disabled:opacity-50">{ocupado ? "Guardando…" : etapaIngreso === "pedido" ? "Guardar pedido" : "Guardar y revisar recepción"}</button>
       </form>}
       {confirmado && revision && <div className="mt-6 space-y-5 rounded-lg border border-neutral-200 bg-neutral-50 p-5">
-        <div><h3 className="font-epilogue text-lg font-bold">Recepción confirmada</h3><p className="mt-1 text-sm text-neutral-600">Solo las unidades aptas se incorporaron al stock.</p></div>
+        <div><h3 className="font-epilogue text-lg font-bold">Recepción confirmada</h3><p className="mt-1 text-sm text-neutral-600">Solo las unidades aptas encargadas se incorporaron al stock.</p></div>
         <dl className="grid gap-3 text-sm sm:grid-cols-3">
           <div><dt className="text-neutral-500">Proveedor</dt><dd className="font-semibold">{proveedores?.datos.find((p) => p.id === revision.proveedorId)?.nombre ?? `Proveedor #${revision.proveedorId}`}</dd></div>
           <div><dt className="text-neutral-500">Pedido</dt><dd className="font-semibold">{revision.fechaCompra.slice(0, 10).split("-").reverse().join("/")}</dd></div>
@@ -412,18 +413,18 @@ export default function AdminCompras() {
         </dl>
         <ul className="divide-y border-y border-neutral-200 text-sm">{revision.lineas.filter((linea) => linea.activo).map((linea) => <li key={linea.id} className="flex flex-wrap justify-between gap-2 py-3">
           <span className="font-semibold">{variantes.find((v) => v.id === linea.varianteId)?.etiqueta ?? `Variante #${linea.varianteId}`}</span>
-          <span>{linea.cantidad} aptas · {linea.cantidadFallada} falladas · {Math.max(0, linea.cantidadEsperada - linea.cantidad - linea.cantidadFallada)} faltantes</span>
+          <span>{linea.cantidad} a stock · {linea.cantidadLlegada} llegaron · {Math.max(0, linea.cantidadLlegada - linea.cantidadEsperada)} excedentes · {linea.cantidadFallada} falladas · {Math.max(0, linea.cantidadEsperada - linea.cantidadLlegada)} faltantes</span>
         </li>)}</ul>
         <p className="text-sm">Total desembolsado: <strong>${revision.totalDesembolso}</strong></p>
       </div>}
       {modalResumen && revision && !confirmado && <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4" role="presentation">
         <div role="dialog" aria-modal="true" aria-labelledby="titulo-resumen-recepcion" onKeyDown={(e) => { if (e.key === "Escape" && !ocupado) setModalResumen(false); }} className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-lg bg-white p-6 shadow-xl">
         <h3 id="titulo-resumen-recepcion" className="font-epilogue text-lg font-black uppercase">Confirmar recepción</h3>
-        <p className="mt-2 text-sm text-neutral-600">Revisá faltantes y falladas antes de confirmar. Solo las unidades aptas aumentarán el stock y el importe de mercadería.</p>
+        <p className="mt-2 text-sm text-neutral-600">Revisá faltantes, falladas y excedentes antes de confirmar. Solo las unidades aptas encargadas aumentarán el stock y el importe de mercadería; el excedente se resuelve fuera de la aplicación.</p>
         <ul className="mt-4 divide-y border-y border-neutral-200 text-sm">
           {revision.lineas.filter((linea) => linea.activo).map((linea) => <li key={linea.id} className="grid gap-1 py-3 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center">
             <span className="font-semibold">{variantes.find((variante) => variante.id === linea.varianteId)?.etiqueta ?? `Variante #${linea.varianteId}`}</span>
-            <span>Encargadas: {linea.cantidadEsperada} · Llegaron: {linea.cantidad + linea.cantidadFallada} · Faltan: {Math.max(0, linea.cantidadEsperada - linea.cantidad - linea.cantidadFallada)} · Falladas para devolver: {linea.cantidadFallada} · Aptas: {linea.cantidad}</span>
+            <span>Encargadas: {linea.cantidadEsperada} · Llegaron: {linea.cantidadLlegada} · Faltan: {Math.max(0, linea.cantidadEsperada - linea.cantidadLlegada)} · Excedente: {Math.max(0, linea.cantidadLlegada - linea.cantidadEsperada)} · Falladas: {linea.cantidadFallada} · A stock: {linea.cantidad}{Math.max(0, linea.cantidadLlegada - linea.cantidadFallada - linea.cantidad) > 0 ? ` · Aptas fuera de stock: ${linea.cantidadLlegada - linea.cantidadFallada - linea.cantidad}` : ""}</span>
           </li>)}
         </ul>
         <dl className="mt-3 grid gap-3 text-sm sm:grid-cols-3">

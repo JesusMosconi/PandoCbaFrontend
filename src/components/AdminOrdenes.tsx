@@ -26,7 +26,7 @@ const ATAJOS = [
 ];
 
 function parametrosOrdenes(numero: number, filtros: Record<string, string>) {
-  const parametros = new URLSearchParams({ pagina: String(numero), limite: "20", esDemostracion: "false" });
+  const parametros = new URLSearchParams({ pagina: String(numero), limite: "20" });
   for (const [clave, valor] of Object.entries(filtros)) if (valor) parametros.set(clave, valor);
   return parametros;
 }
@@ -129,7 +129,6 @@ export default function AdminOrdenes({ estadoInicial = "" }: { estadoInicial?: s
     setError(""); setAbriendo(id);
     try {
       const orden = await apiFetchAdmin<OrdenAdmin>(`/ordenes/${id}`);
-      if (orden.esDemostracion) throw new Error("Esta orden no está disponible en esta vista.");
       setDetalle(orden);
       setMotivo("");
       setRestituirStock("");
@@ -278,7 +277,7 @@ export default function AdminOrdenes({ estadoInicial = "" }: { estadoInicial?: s
                 void accion("estado", "PATCH", { estado, ...(estado === "enviada" && !orden.esDemostracion ? { envioCoordinado: true } : {}) }, `La orden pasó a «${tituloEstadoOrden(estado)}».`);
             }}
             className="bg-black px-4 py-3 text-sm font-bold text-white disabled:opacity-40">
-            {ocupado ? "Guardando…" : `${orden.esDemostracion ? "Simular" : "Marcar como"} «${tituloEstadoOrden(estado)}»`}
+            {ocupado ? "Guardando…" : `Marcar como «${tituloEstadoOrden(estado)}»`}
           </button>
           {estado === "enviada" && orden.esDemostracion && !orden.domicilioRevisado && <p className="mt-2 text-xs text-neutral-600">Primero registrá la revisión del domicilio (más abajo).</p>}
         </div>)}
@@ -345,17 +344,17 @@ export default function AdminOrdenes({ estadoInicial = "" }: { estadoInicial?: s
         </>}
       </details>}
 
-      {orden.esDemostracion && <section aria-label="Pagos y reintegros simulados" className="mt-5 border border-neutral-300 p-4 text-sm">
-        <p className="font-bold">Demostración: pagos, envíos y reintegros sin dinero ni mercadería reales</p>
+      {orden.esDemostracion && <details className="mt-5 border border-neutral-300 p-4 text-sm">
+        <summary className="cursor-pointer font-bold">Pagos e incidencias</summary>
         <p className="mt-2">Pago: {orden.estadoPago ?? "sin iniciar"}. Envío: {moneda.format(Number(orden.costoEnvio ?? 0))}. Total: {moneda.format(Number(orden.totalFinal ?? 0))}.</p>
-        <p>Saldo de reintegros simulados: {moneda.format(Number(orden.saldoMonetarioPendiente ?? 0))}</p>
+        <p>Saldo de reintegros: {moneda.format(Number(orden.saldoMonetarioPendiente ?? 0))}</p>
         {orden.intentosPago?.map((i) => <p key={i.id} className="mt-2">Intento #{i.id}: {i.estado} · {moneda.format(Number(i.importe))} · {fecha(i.creadoEn)}{i.referenciaExterna ? ` · ${i.referenciaExterna}` : ""}</p>)}
         {orden.incidenciasPago?.map((i) => <div key={i.id} className="mt-2"><p>Incidencia #{i.id}: {i.tipo.replaceAll("_", " ")} · {i.estado}</p>
           <p>Importe: {i.importe === null ? "sin determinar" : moneda.format(Number(i.importe))} · Detectada: {fecha(i.detectadaEn)}</p>
           {i.resolucion && <p>Resolución: {i.resolucion} · actor #{i.actorUsuarioId ?? "?"} · {fecha(i.resueltaEn)}</p>}
           {i.estado === "abierta" && <button type="button" disabled={ocupado} className="mt-1 underline"
-            onClick={async () => { if (await confirmar("¿Revisaste en el entorno de prueba que no existe un cobro pendiente de resolver?", { accion: "Registrar revisión simulada" }))
-              void accion(`incidencias/${i.id}/resolucion`, "POST", { motivo: "Revisión administrativa de la simulación sin cobro pendiente", constancia: `SIM-revision-${i.id}` }); }}>Registrar revisión de incidencia simulada</button>}
+            onClick={async () => { if (await confirmar("¿Confirmaste que no queda un cobro pendiente de resolver?", { accion: "Registrar revisión" }))
+              void accion(`incidencias/${i.id}/resolucion`, "POST", { motivo: "Revisión administrativa sin cobro pendiente", constancia: `SIM-revision-${i.id}` }); }}>Registrar revisión de incidencia</button>}
         </div>)}
         {orden.tipoEntrega === "envio" && orden.pagoConfirmadoEn && !orden.domicilioRevisado && <button type="button" disabled={ocupado}
           className="mt-3 border border-black px-3 py-2" onClick={async () => {
@@ -366,23 +365,23 @@ export default function AdminOrdenes({ estadoInicial = "" }: { estadoInicial?: s
         {!!Number(orden.costoEnvio) && orden.pagoConfirmadoEn && !orden.reintegrosPago?.some((r) => r.concepto === "envio") && <div className="mt-3">
           <label>Motivo de reintegro de envío<input value={motivoReintegroEnvio} onChange={(e) => setMotivoReintegroEnvio(e.target.value)} className="block w-full border border-black p-2" /></label>
           <button type="button" disabled={ocupado || motivoReintegroEnvio.trim().length < 5} className="mt-2 underline"
-            onClick={() => void accion("reintegro-envio", "POST", { motivo: motivoReintegroEnvio.trim() })}>Registrar obligación de envío simulada</button>
+            onClick={() => void accion("reintegro-envio", "POST", { motivo: motivoReintegroEnvio.trim() })}>Registrar obligación de envío</button>
         </div>}
         {orden.reintegrosPago?.map((r) => <div key={r.id} className="mt-3 border-t border-black pt-2">
           <p>Reintegro #{r.id} · {r.concepto} · {r.estado} · {moneda.format(Number(r.importeDebido))}</p>
           <p>Reintegrado: {moneda.format(Number(r.importeReintegrado))} · actor #{r.actorUsuarioId ?? "?"} · {r.motivo ?? "Sin motivo adicional"}</p>
           {r.comprobadoEn && <p>Resultado registrado: {fecha(r.comprobadoEn)} · {r.referenciaExterna}</p>}
           {(r.estado === "pendiente" || r.estado === "fallido") && <button type="button" disabled={ocupado} className="mt-2 underline"
-            onClick={() => void accion(`reintegros-pago/${r.id}/inicio`, "POST", {})}>Iniciar reintegro simulado</button>}
+            onClick={() => void accion(`reintegros-pago/${r.id}/inicio`, "POST", {})}>Iniciar reintegro</button>}
           {r.estado === "en_proceso" && r.referenciaExterna && <div className="mt-2">
             <p>Constancia interna: {r.referenciaExterna}</p>
             <button type="button" disabled={ocupado} className="mr-3 underline"
-              onClick={() => void accion(`reintegros-pago/${r.id}`, "POST", { referenciaExterna: r.referenciaExterna, resultado: "completado" })}>Registrar éxito simulado</button>
+              onClick={() => void accion(`reintegros-pago/${r.id}`, "POST", { referenciaExterna: r.referenciaExterna, resultado: "completado" })}>Registrar resultado exitoso</button>
             <button type="button" disabled={ocupado} className="underline"
-              onClick={() => void accion(`reintegros-pago/${r.id}`, "POST", { referenciaExterna: r.referenciaExterna, resultado: "fallido" })}>Registrar fallo simulado</button>
+              onClick={() => void accion(`reintegros-pago/${r.id}`, "POST", { referenciaExterna: r.referenciaExterna, resultado: "fallido" })}>Registrar resultado fallido</button>
           </div>}
         </div>)}
-      </section>}
+      </details>}
 
       {orden.pagoConfirmadoEn && <details open={Boolean(orden.devolucionesCliente?.length)} className="mt-5 border border-neutral-300 p-4 text-sm" aria-label="Devoluciones de cliente">
         <summary className="cursor-pointer font-bold">Devoluciones y reintegros{orden.devolucionesCliente?.length ? ` (${orden.devolucionesCliente.length})` : ""}</summary>
@@ -435,12 +434,12 @@ export default function AdminOrdenes({ estadoInicial = "" }: { estadoInicial?: s
             <input type="text" inputMode="decimal" value={importeReintegro} onChange={(e) => { setImporteReintegro(e.target.value); setClaveGestion(""); }} className="mt-1 block w-full border border-black p-2" />
           </label>}
           {gestionDevolucion === "reintegros" && orden.esDemostracion && <div className="mt-3">
-            <label className="block">Constancia de reintegro simulado
+            <label className="block">Constancia de reintegro
               <input type="text" value={constanciaProducto} onChange={(e) => { setConstanciaProducto(e.target.value); setConstanciaExaminada(false); setClaveGestion(""); }}
                 placeholder="SIM-..." className="mt-1 block w-full border border-black p-2" />
             </label>
             <label className="mt-2 flex items-center gap-2"><input type="checkbox" checked={constanciaExaminada}
-              onChange={(e) => setConstanciaExaminada(e.target.checked)} />Examiné esta constancia de la simulación.</label>
+              onChange={(e) => setConstanciaExaminada(e.target.checked)} />Examiné esta constancia.</label>
           </div>}
           {gestionDevolucion === "recepciones" && <div className="grid gap-3 sm:grid-cols-2">
             <label>Unidades aptas<input type="number" min={0} value={cantidadApta} onChange={(e) => { setCantidadApta(Number(e.target.value)); setClaveGestion(""); }} className="mt-1 block w-full border border-black p-2" /></label>
